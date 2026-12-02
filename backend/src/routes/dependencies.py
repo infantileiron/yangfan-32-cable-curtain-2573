@@ -23,3 +23,9 @@ def reviewer(account=Depends(current_account)):
     if account.role != Role.REVIEWER.value:
         raise HTTPException(403, "仅复核员可以签审交接。")
     return account
+
+
+def bench(account=Depends(current_account)):
+    if account.role != Role.BENCH.value:
+        raise HTTPException(403, "仅台架工可以领取补测测点并回报实测。")
+    return account

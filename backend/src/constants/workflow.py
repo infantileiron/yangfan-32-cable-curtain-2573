@@ -5,6 +5,7 @@ class Role(str, Enum):
     ANALYST = "analyst"
     REVIEWER = "reviewer"
     VIEWER = "viewer"
+    BENCH = "bench"
 
 
 class Stage(str, Enum):

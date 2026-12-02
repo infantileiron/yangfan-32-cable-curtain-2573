@@ -10,7 +10,7 @@
   "algorithm":"三次 B 样条变换、岭回归与张力档位反求",
   "method":"对台架实测张力做 6 个等距节点的三次 B 样条展开，拼入跨度、布重、卷边与布种编码。以训练集标准化和 α=0.15 的岭回归估算垂量。独立留出比较相同条件下的线性张力基线，并取绝对残差 P90。待调扫描台架限值和训练范围内每 0.5 N 一档，取预测垂量上下各加 P90 后仍落入目标带的最小档位。",
   "seed_name":"缆幕_缩比挂样织条_2026-11-29.csv",
-  "scenario":["09:00 台架工导出缆幕_缩比挂样织条_2026-11-29.csv。","09:05 分析员核收 112 条训练、36 条留出、5 幅待调。","09:15 输入 2 mm 目标公差，提交试调计算。","09:20 检查留出误差与线性张力基线。","09:30 将背投厚幕转缩跨，折返长跨转补做标样曲线。","09:40 签发回廊细绢，在台架逐档测量直到垂量达标。"],
+  "scenario":["09:00 台架工导出缆幕_缩比挂样织条_2026-11-29.csv。","09:05 分析员核收 112 条训练、36 条留出、5 幅待调。","09:15 输入 2 mm 目标公差，提交试调计算。","09:20 检查留出误差与线性张力基线。","09:25 分析员规划补测班次，读取可领测点及预计定档织幕。","09:30 台架工领走一档测点试条补测。","09:35 回报实测垂量，重算待领测点。","09:40 签发回廊细绢，在台架逐档测量直到垂量达标。"],
   "columns":[
     {"key":"sample_id","label":"台架标样编号","type":"text"},
     {"key":"split","label":"记录用途","type":"text","choices":["训练","留出","待调"]},
@@ -33,6 +33,19 @@
     {"key":"predicted_drop_mm","label":"预测垂量（mm）"},{"key":"decision","label":"试调决定"},{"key":"reason","label":"依据"}
   ],
   "chart":{"key":"target_drop_mm","label":"目标垂量（mm）"},
+  "probes":{
+    "label":"补测领单",
+    "roles":{"plan":"analyst","claim":"bench","report":"bench","board":"any"},
+    "quota":{"min":1,"max":10,"default":3},
+    "stop_tier":"propose 的签发试调档位",
+    "methods":{
+      "plan":"POST /api/probe-shifts/runs/{run_id}",
+      "board":"GET /api/probe-shifts/{shift_id}",
+      "claim":"POST /api/probe-shifts/{shift_id}/claims",
+      "report":"POST /api/probe-shifts/{shift_id}/measurements/{probe_id}"
+    },
+    "rule":"按垂量预测范围估计各档补测能帮哪些织幕定档；同一幅只算一次，优先领预计定档幅数最多的一组测点。领走的测点占本班名额，回报实测后以新读数重算待领测点，已领走的照测。并发领单与重算不得超用名额；重试回报同一测点只计一次实测。"
+  },
   "verification":{"path":"/api/domain/curtain-trial/{run_id}","assertions":[
     {"sample_id":"LM-P01","key":"decision","value":"签发试调"},
     {"sample_id":"LM-P01","key":"trial_tension_n","min":9,"max":16},
